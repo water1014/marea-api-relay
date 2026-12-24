@@ -2,10 +2,16 @@
 
 Cloudflare Worker reverse proxy for OpenAI-compatible APIs.
 
-## Configure variables in Cloudflare Worker > Settings > Variables and Secrets
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/water1014/marea-api-relay)
 
-- RELAY_TOKEN: add as a Secret. Use a long random value.
-- UPSTREAMS: add as Text, with JSON such as:
+点击上方 **Deploy to Cloudflare**，授权 GitHub 和 Cloudflare 后即可从本仓库创建 Worker。首次部署后，再按下面步骤添加密钥。
+
+## Cloudflare 配置
+
+进入新建的 Worker → **Settings → Variables and Secrets**，添加：
+
+- `RELAY_TOKEN`：类型选择 **Secret**，设置一串足够长的随机密码。客户端通过 URL 路径携带它。
+- `UPSTREAMS`：类型选择 **Text**，内容示例：
 
 ```json
 {
@@ -15,22 +21,22 @@ Cloudflare Worker reverse proxy for OpenAI-compatible APIs.
 }
 ```
 
-These upstream URLs are examples. Verify each provider's current API base URL and account access.
+上游地址仅为示例，请按服务商当前文档确认地址及账号权限。不要把真实上游 API Key 或 `RELAY_TOKEN` 提交到 GitHub。
 
-## App Base URL
+## 客户端填写方式
 
-For apps that cannot add a custom header, use the path-token format. Replace TOKEN with your RELAY_TOKEN:
+把 `YOUR-WORKER` 替换为部署后 Cloudflare 给出的 Worker 域名，把 `TOKEN` 替换为你设置的 `RELAY_TOKEN`：
 
-- OpenAI: https://YOUR-WORKER.workers.dev/v1/TOKEN/openai
-- DeepSeek: https://YOUR-WORKER.workers.dev/v1/TOKEN/deepseek
-- OpenCode: https://YOUR-WORKER.workers.dev/v1/TOKEN/opencode
+- OpenAI：`https://YOUR-WORKER.workers.dev/v1/TOKEN/openai`
+- DeepSeek：`https://YOUR-WORKER.workers.dev/v1/TOKEN/deepseek`
+- OpenCode：`https://YOUR-WORKER.workers.dev/v1/TOKEN/opencode`
 
-Keep the real provider API key in the app's API Key field. Authorization is forwarded to the selected upstream.
+客户端 API Key 填对应服务商自己的 API Key。中转服务只负责转发，不会替你提供上游额度。
 
-Alternatively, use /v1/PROVIDER with the X-Relay-Token header.
+## 手机授权跳回首页时
 
-## Deploy
+如果 Cloudflare 的 GitHub 授权在手机浏览器中反复跳回首页，可尝试暂时关闭 VPN、在浏览器中先登录 GitHub，再重新点部署按钮；也可以改用桌面浏览器完成首次授权。部署按钮本身不能绕过 GitHub/Cloudflare 的授权流程。
 
-Connect this repo to the existing Worker with Cloudflare Workers Builds. Root directory: /. Build command: blank. Deploy command: npx wrangler deploy.
+## 本地部署
 
-The name in wrangler.toml must match the existing Cloudflare Worker name. Never commit API keys or RELAY_TOKEN here.
+连接本仓库到 Cloudflare Workers Builds。Root directory 使用仓库根目录，Build command 留空，Deploy command 使用 `npx wrangler deploy`。
